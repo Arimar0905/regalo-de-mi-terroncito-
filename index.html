@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nuestra Constelación</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Great+Vibes&family=Nunito:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="cosmos-app">
+    <canvas id="galaxyCanvas" aria-label="Galaxia realista interactiva con constelación de 10 estrellas"></canvas>
+
+    <header class="hud-top">
+      <span class="progress-badge" id="progressBadge">Carta 0 de 10</span>
+    </header>
+
+    <aside class="guide-widget" aria-live="polite">
+      <div class="speech-bubble" id="guideBubble">
+        Toca cualquier estrella de la constelación para abrir la primera carta.
+      </div>
+      <div class="avatar-wrapper">
+        <img
+          src="./avatar-guia.png"
+          alt="Mini avatar guía"
+          class="mini-avatar"
+          width="88"
+          height="88"
+        />
+      </div>
+    </aside>
+
+    <section class="letter-stage" id="letterStage" aria-hidden="true">
+      <div class="stage-backdrop" id="stageBackdrop"></div>
+
+      <div class="envelope-scene" id="envelopeScene">
+        <!-- Carta amarillenta de época: solo título y párrafos justificados -->
+        <article class="vintage-letter" id="vintageLetter">
+          <div class="letter-inner">
+            <h2 class="letter-title" id="letterTitle">Título de la carta</h2>
+            <div class="letter-body" id="letterBody"></div>
+          </div>
+        </article>
+
+        <!-- Sobre azul claro interactivo -->
+        <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Tocar para abrir el sobre">
+          <div class="envelope-back"></div>
+          <div class="envelope-pocket"></div>
+          <div class="envelope-flap" id="envelopeFlap"></div>
+          <div class="envelope-seal" aria-hidden="true">✦</div>
+        </div>
+
+        <button type="button" class="btn-continue" id="btnContinue" disabled>
+          Continuar
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

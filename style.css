@@ -1,0 +1,333 @@
+/* Si colocas el archivo de fuente Palace Script MT en tu carpeta de proyecto, descomenta este bloque:
+@font-face {
+  font-family: "Palace Script MT";
+  src: url("./Palace-Script-MT.woff2") format("woff2"),
+       url("./PalaceScriptMT.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+*/
+
+:root {
+  --font-print: "Nunito", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-letter: "Palace Script MT", "Great Vibes", "Alex Brush", cursive;
+
+  --space-void: #02040a;
+  --env-light: #cfe8ff;
+  --env-mid: #9ecbff;
+  --env-dark: #74aee8;
+  --parchment-light: #f6e7c1;
+  --parchment-mid: #ebd29b;
+  --parchment-edge: #cfa863;
+  --ink-vintage: #3a2614;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+.cosmos-app {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--space-void);
+  font-family: var(--font-print);
+  color: #f4f7ff;
+  user-select: none;
+}
+
+#galaxyCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+.hud-top {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.progress-badge {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: rgba(8, 13, 28, 0.72);
+  border: 1px solid rgba(175, 212, 255, 0.28);
+  backdrop-filter: blur(8px);
+  color: #e4f1ff;
+}
+
+/* Mini avatar y bocadillo en letra de molde normal */
+.guide-widget {
+  position: fixed;
+  bottom: 10px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  z-index: 25;
+  pointer-events: none;
+}
+
+.speech-bubble {
+  max-width: 245px;
+  background: rgba(248, 251, 255, 0.96);
+  color: #15203b;
+  font-family: var(--font-print);
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: 9px 13px;
+  border-radius: 16px 16px 4px 16px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(158, 203, 255, 0.85);
+}
+
+.avatar-wrapper {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.mini-avatar {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6));
+  animation: avatarFloat 2.8s ease-in-out infinite;
+}
+
+@keyframes avatarFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(1.5deg);
+  }
+}
+
+/* Escenario del sobre y la carta */
+.letter-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.letter-stage.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.stage-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 4, 12, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.envelope-scene {
+  position: relative;
+  z-index: 2;
+  width: min(92vw, 390px);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 44px 0 88px;
+}
+
+/* Carta amarillenta de época (siempre por encima del sobre) */
+.vintage-letter {
+  position: relative;
+  z-index: 6;
+  flex-shrink: 0;
+  min-height: 0;
+  width: 100%;
+  background:
+    radial-gradient(circle at top left, rgba(183, 134, 62, 0.22), transparent 45%),
+    radial-gradient(circle at bottom right, rgba(155, 106, 42, 0.26), transparent 50%),
+    linear-gradient(165deg, var(--parchment-light) 0%, var(--parchment-mid) 68%, var(--parchment-edge) 100%);
+  color: var(--ink-vintage);
+  border-radius: 8px;
+  border: 1px solid #b88b4a;
+  box-shadow:
+    inset 0 0 26px rgba(132, 86, 30, 0.28),
+    0 16px 34px rgba(0, 0, 0, 0.55);
+  font-family: var(--font-letter);
+  transform: translateY(20px) scale(0.95);
+  opacity: 0;
+  max-height: 0;
+  padding: 0 18px;
+  margin-bottom: 0;
+  overflow: hidden;
+  transition:
+    max-height 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease,
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.4s ease;
+}
+
+.envelope-scene.is-open .vintage-letter {
+  max-height: 42vh;
+  overflow-y: auto;
+  opacity: 1;
+  padding: 14px 18px;
+  transform: translateY(0) scale(1);
+}
+
+.letter-inner {
+  border: 1px dashed rgba(116, 74, 28, 0.45);
+  border-radius: 5px;
+  padding: 12px 14px;
+}
+
+.letter-title {
+  font-size: 1.85rem;
+  font-weight: normal;
+  line-height: 1.15;
+  text-align: center;
+  color: #2f1c0c;
+  margin-bottom: 8px;
+}
+
+.letter-body p {
+  font-size: 1.35rem;
+  line-height: 1.28;
+  text-align: justify;
+  text-justify: inter-word;
+  margin-bottom: 8px;
+}
+
+.letter-body p:last-child {
+  margin-bottom: 0;
+}
+
+/* Sobre azul claro (debajo de la carta) */
+.envelope {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  width: min(78vw, 290px);
+  height: 145px;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+  transition: transform 0.25s ease;
+}
+
+.envelope:active {
+  transform: scale(0.98);
+}
+
+.envelope-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #8ec2f7 0%, #74aee8 100%);
+  border: 1px solid #b9dcff;
+}
+
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 82px;
+  background: linear-gradient(180deg, #d7ecff 0%, #b3d8ff 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transition: transform 0.45s ease;
+  z-index: 3;
+  border-top: 1px solid #eff7ff;
+}
+
+.envelope-scene.is-open .envelope-flap {
+  transform: rotateX(180deg);
+  z-index: 1;
+}
+
+.envelope-pocket {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: linear-gradient(155deg, var(--env-light) 0%, var(--env-mid) 65%, var(--env-dark) 100%);
+  clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+  z-index: 2;
+  border: 1px solid rgba(235, 247, 255, 0.65);
+}
+
+.envelope-seal {
+  position: absolute;
+  top: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffe699, #c8963e);
+  color: #3a2409;
+  display: grid;
+  place-items: center;
+  font-size: 0.92rem;
+  font-weight: bold;
+  z-index: 4;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.envelope-scene.is-open .envelope-seal {
+  opacity: 0;
+  transform: translateX(-50%) scale(0.6);
+}
+
+.btn-continue {
+  position: relative;
+  z-index: 6;
+  flex-shrink: 0;
+  font-family: var(--font-print);
+  font-size: 0.98rem;
+  font-weight: 700;
+  padding: 10px 26px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #bfe0ff 0%, #86beff 100%);
+  color: #0b1936;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(134, 190, 255, 0.35);
+  transition: transform 0.2s ease, opacity 0.25s ease;
+}
+
+.btn-continue:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-continue:not(:disabled):active {
+  transform: scale(0.96);
+}
